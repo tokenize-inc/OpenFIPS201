@@ -1,0 +1,136 @@
+plugins {
+    id 'java'
+    id 'javacard' // You may need to add a plugin for JavaCard support
+}
+
+/**
+ * Resolves variables from either defined properties or
+ * an environment variable. Environment variables take
+ * precedence.
+ */
+def resolveVar = { String propertyName, String envVarName ->
+    return System.getenv(envVarName) != null ?
+            System.getenv(envVarName) : findProperty(propertyName)
+}
+
+def artifactoryUser = resolveVar('artifactory_user', 'TOKEN_CI_REPO_USER')
+def artifactoryPassword = resolveVar('artifactory_password', 'TOKEN_CI_REPO_PASS')
+def artifactoryUrl = resolveVar('artifactory_url', 'TOKEN_CI_REPO_URL')
+
+group 'com.tokenring'
+
+repositories {
+    maven {
+        url "${artifactoryUrl}/maven"
+        credentials {
+            username = "${artifactoryUser}"
+            password = "${artifactoryPassword}"
+        }
+    }
+}
+
+dependencies {
+    compileOnly files('./sdks/jcdk304/lib/api_classic.jar')
+    compileOnly files('./sdks/jcdk304/lib/api_classic_annotations.jar')
+    compileOnly files('./lib/GP_exportA00000015100.jar')
+
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.0'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    testImplementation files('./lib/jcardsim-3.0.5-SNAPSHOT.jar')
+    testImplementation files('./lib/GP_exportA00000015100.jar')
+    testImplementation('co.nstant.in:cbor:0.9')
+}
+
+javacard {
+    jcHome = layout.projectDirectory.dir("./sdks/jcdk304")
+    packageName="openfips201"
+    packageAid="A00000030800001000"
+
+    CAP=true
+
+    applets {
+        fido2Applet {
+            appletName="openfips201.OpenFIPS201"
+            appletAid="A000000308000010000100"
+        }
+    }
+}
+
+compileJava {
+    sourceCompatibility = JavaVersion.VERSION_1_6
+    targetCompatibility = JavaVersion.VERSION_1_6
+    options.debug = true
+}
+
+test {
+    useJUnitPlatform()
+    failFast = true
+    testLogging {
+        outputs.upToDateWhen {false}
+        showStandardStreams = true
+    }
+}
+
+tasks.register("installDevPIVFW", PrepareScriptTask) {
+
+    def convertTask = tasks.named("convert").get()
+    dependsOn(convertTask)
+
+    outputDir = layout.buildDirectory.dir("fw_install/dev")
+
+    def keysPath = layout.projectDirectory.dir("keys/dev")
+
+    doFirst {
+
+        def ourCapFile = convertTask.outputs.files.asFileTree.filter {
+            File f -> f.name.endsWith("openfips201.cap")
+        }.singleFile
+
+        args("fw_install")
+        args("-p", "A00000030800001000")
+        args("-a", "A000000308000010000100")
+        args("-c", "${keysPath}/cert.oce.ecka.bin")
+        args("-k", "${keysPath}/sk.oce.ecka.bin")
+        args("--sd_pk_ecka", "${keysPath}/pk.sd.ecka.bin")
+        args("--aaguid", "91ad6b93264b498787373a690cad6917")
+        args("--att_sk", "${keysPath}/sk.att.bin")
+        args("--att_cert", "${keysPath}/cert.att.bin")
+        args("-f", "${keysPath}/fw.key.bin")
+        args("-n", "${keysPath}/fw.nonce.bin")
+        args("--jwt_sk", "${keysPath}/sk.jwt.bin")
+        args("--hs", "${keysPath}/hs.key.bin")
+        args(ourCapFile.path)
+        args("${outputDir.get()}/install_piv_fw_script")
+    }
+}
+
+tasks.register("installDevPIV", PrepareScriptTask) {
+
+    def convertTask = tasks.named("convert").get()
+    dependsOn(convertTask)
+
+    outputDir = layout.buildDirectory.dir("install/dev")
+
+    def keysPath = layout.projectDirectory.dir("keys/dev")
+
+    doFirst {
+
+        def ourCapFile = convertTask.outputs.files.asFileTree.filter {
+            File f -> f.name.endsWith("openfips201.cap")
+        }.singleFile
+
+        args("install")
+        args("-p", "A00000030800001000")
+        args("-a", "A000000308000010000100")
+        args("-c", "${keysPath}/cert.oce.ecka.bin")
+        args("-k", "${keysPath}/sk.oce.ecka.bin")
+        args("--sd_pk_ecka", "${keysPath}/pk.sd.ecka.bin")
+        args("--aaguid", "91ad6b93264b498787373a690cad6917")
+        args("--att_sk", "${keysPath}/sk.att.bin")
+        args("--att_cert", "${keysPath}/cert.att.bin")
+        args("--jwt_sk", "${keysPath}/sk.jwt.bin")
+        args("--hs", "${keysPath}/hs.key.bin")
+        args(ourCapFile.path)
+        args("${outputDir.get()}/install_piv_script")
+    }
+}
