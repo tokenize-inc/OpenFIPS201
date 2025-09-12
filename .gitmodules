@@ -1,0 +1,6 @@
+[submodule "sdks"]
+	path = sdks
+	url = git@github.com:tokenize-inc/oracle-javacard-sdks.git
+[submodule "gp"]
+	path = gp
+	url = git@github.com:tokenize-inc/globalplatform-sdks.git
