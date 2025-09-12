@@ -1,0 +1,54 @@
+package openfips201;
+
+import co.nstant.in.cbor.model.DataItem;
+import javacard.framework.AID;
+import javacard.framework.ISO7816;
+import org.junit.jupiter.api.Test;
+
+import com.licel.jcardsim.utils.AIDUtil;
+
+import javax.smartcardio.CommandAPDU;
+import javax.smartcardio.ResponseAPDU;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+public class SelectTest extends OpenFIPS201Test {
+    @Test
+    public void testSelect() {
+        AID appletAID = new AID(aidArray, (short)0, (byte)aidArray.length);
+        byte[] response = collectEntireResponse(new CommandAPDU(AIDUtil.select(appletAID)));
+        printResponse(response);
+        byte[] expectedResponse = new byte[] {
+            (byte)0x61, (byte)0x81, (byte)0x8F, (byte)0x4F, (byte)0x0B, (byte)0xA0, 
+            (byte)0x00, (byte)0x00, (byte)0x03, (byte)0x08, (byte)0x00, (byte)0x00, 
+            (byte)0x10, (byte)0x00, (byte)0x01, (byte)0x00, (byte)0x79, (byte)0x07, 
+            (byte)0x4F, (byte)0x05, (byte)0xA0, (byte)0x00, (byte)0x00, (byte)0x03, 
+            (byte)0x08, (byte)0x50, (byte)0x0B, (byte)0x4F, (byte)0x70, (byte)0x65, 
+            (byte)0x6E, (byte)0x46, (byte)0x49, (byte)0x50, (byte)0x53, (byte)0x32, 
+            (byte)0x30, (byte)0x31, (byte)0x5F, (byte)0x50, (byte)0x49, (byte)0x68, 
+            (byte)0x74, (byte)0x74, (byte)0x70, (byte)0x3A, (byte)0x2F, (byte)0x2F, 
+            (byte)0x6E, (byte)0x76, (byte)0x6C, (byte)0x70, (byte)0x75, (byte)0x62, 
+            (byte)0x73, (byte)0x2E, (byte)0x6E, (byte)0x69, (byte)0x73, (byte)0x74, 
+            (byte)0x2E, (byte)0x67, (byte)0x6F, (byte)0x76, (byte)0x2F, (byte)0x6E, 
+            (byte)0x69, (byte)0x73, (byte)0x74, (byte)0x70, (byte)0x75, (byte)0x62, 
+            (byte)0x73, (byte)0x2F, (byte)0x53, (byte)0x70, (byte)0x65, (byte)0x63, 
+            (byte)0x69, (byte)0x61, (byte)0x6C, (byte)0x50, (byte)0x75, (byte)0x62, 
+            (byte)0x6C, (byte)0x69, (byte)0x63, (byte)0x61, (byte)0x74, (byte)0x69, 
+            (byte)0x6F, (byte)0x6E, (byte)0x73, (byte)0x2F, (byte)0x4E, (byte)0x49, 
+            (byte)0x53, (byte)0x54, (byte)0x2E, (byte)0x53, (byte)0x50, (byte)0x2E, 
+            (byte)0x38, (byte)0x30, (byte)0x30, (byte)0x2D, (byte)0x37, (byte)0x33, 
+            (byte)0x2D, (byte)0x34, (byte)0x2E, (byte)0x70, (byte)0x64, (byte)0x66, 
+            (byte)0xAC, (byte)0x1E, (byte)0x80, (byte)0x01, (byte)0x00, (byte)0x80, 
+            (byte)0x01, (byte)0x03, (byte)0x80, (byte)0x01, (byte)0x08, (byte)0x80, 
+            (byte)0x01, (byte)0x0A, (byte)0x80, (byte)0x01, (byte)0x0C, (byte)0x80, 
+            (byte)0x01, (byte)0x06, (byte)0x80, (byte)0x01, (byte)0x07, (byte)0x80, 
+            (byte)0x01, (byte)0x11, (byte)0x80, (byte)0x01, (byte)0x14, (byte)0x06, 
+            (byte)0x01, (byte)0x00
+        };
+        assertArrayEquals(expectedResponse, response);
+
+        CommandAPDU get_log = new CommandAPDU(0x80, 0xDA, 0x00, 0x00, 0x00);
+        ResponseAPDU response2 = transmitCommand(get_log);
+        printResponse(response2);
+    }
+}
