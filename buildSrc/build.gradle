@@ -1,0 +1,21 @@
+plugins {
+    id 'groovy-gradle-plugin'
+}
+
+gradlePlugin {
+    plugins {
+        javaCardPlugin {
+            id = 'javacard'
+            implementationClass = 'JavaCardPlugin'
+        }
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation('co.nstant.in:cbor:0.9')
+    implementation('org.codehaus.groovy:groovy-json:3.0.22')
+}

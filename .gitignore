@@ -115,3 +115,8 @@ bin/*
 vendor_libs/*
 /.apt_generated/
 tools/format.bat
+
+*/.gradle/
+*/.classpath
+build/
+.gradle/
